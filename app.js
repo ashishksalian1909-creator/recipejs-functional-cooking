@@ -1,4 +1,5 @@
 
+
 // ================== Recipe Data (IMMUTABLE) ==================
 const recipes = [
   {
@@ -434,9 +435,3 @@ const RecipeApp = (() => {
 
   return { init };
 })();
-
-// Initialize app
-RecipeApp.init();
-
-// ================== Initial Render ==================
-updateDisplay();
