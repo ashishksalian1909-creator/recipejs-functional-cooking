@@ -1,3 +1,5 @@
+
+// ================== Recipe Data (IMMUTABLE) ==================
 const recipes = [
   {
     id: 1,
@@ -52,7 +54,7 @@ const recipes = [
     title: "Pad Thai",
     time: 30,
     difficulty: "medium",
-    description: "Thai stir-fried rice noodles with shrimp, peanuts, and tangy tamarind sauce.",
+    description: "Thai stir-fried noodles with shrimp, peanuts, and tangy tamarind sauce.",
     category: "noodles"
   },
   {
@@ -64,33 +66,97 @@ const recipes = [
     category: "pizza"
   }
 ];
-// Select container
-const recipeContainer = document.querySelector('#recipe-container');
 
-// Function to create HTML for one recipe card
-const createRecipeCard = (recipe) => {
-  return `
-    <div class="recipe-card" data-id="${recipe.id}">
-      <h3>${recipe.title}</h3>
+// ================== DOM Elements ==================
+const recipeContainer = document.querySelector("#recipe-container");
+const filterButtons = document.querySelectorAll(".filters button");
+const sortButtons = document.querySelectorAll(".sorts button");
 
-      <div class="recipe-meta">
-        <span>⏱️ ${recipe.time} min</span>
-        <span class="difficulty ${recipe.difficulty}">
-          ${recipe.difficulty}
-        </span>
-      </div>
+// ================== App State ==================
+let currentFilter = "all";
+let currentSort = "none";
 
-      <p>${recipe.description}</p>
+// ================== Pure Functions ==================
+
+// Create ONE recipe card
+const createRecipeCard = (recipe) => `
+  <div class="recipe-card" data-id="${recipe.id}">
+    <h3>${recipe.title}</h3>
+
+    <div class="recipe-meta">
+      <span>⏱️ ${recipe.time} min</span>
+      <span class="difficulty ${recipe.difficulty}">
+        ${recipe.difficulty}
+      </span>
     </div>
-  `;
+
+    <p>${recipe.description}</p>
+  </div>
+`;
+
+// Filter logic
+const filterRecipes = (recipes, filter) => {
+  if (filter === "all") return recipes;
+
+  if (filter === "quick") {
+    return recipes.filter(r => r.time <= 30);
+  }
+
+  return recipes.filter(r => r.difficulty === filter);
 };
 
-// Function to render all recipes
+// Sort logic
+const sortRecipes = (recipes, sortType) => {
+  if (sortType === "name") {
+    return [...recipes].sort((a, b) =>
+      a.title.localeCompare(b.title)
+    );
+  }
+
+  if (sortType === "time") {
+    return [...recipes].sort((a, b) => a.time - b.time);
+  }
+
+  return recipes;
+};
+
+// ================== Render ==================
 const renderRecipes = (recipesToRender) => {
   recipeContainer.innerHTML = recipesToRender
     .map(createRecipeCard)
-    .join('');
+    .join("");
 };
 
-// Initialize app
-renderRecipes(recipes);
+// ================== Update Display ==================
+const updateDisplay = () => {
+  const filtered = filterRecipes(recipes, currentFilter);
+  const sorted = sortRecipes(filtered, currentSort);
+  renderRecipes(sorted);
+};
+
+// ================== Event Listeners ==================
+
+// Filters
+filterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    filterButtons.forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+
+    currentFilter = button.dataset.filter;
+    updateDisplay();
+  });
+});
+
+// Sorting
+sortButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    sortButtons.forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+
+    currentSort = button.dataset.sort;
+    updateDisplay();
+  });
+});
+
+// ================== Initial Render ==================
+updateDisplay();
